@@ -5,7 +5,6 @@ export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Develope
 derived="${HW_DERIVED_DATA:-.build-local}"
 xcodebuild -quiet -project Highwater.xcodeproj -scheme Highwater -configuration Release -destination 'platform=macOS' -derivedDataPath "$derived" build
 app="$(cd "$derived" && pwd)/Build/Products/Release/Highwater.app"
-codesign --verify --deep --strict "$app"
 plutil -lint "$app/Contents/Resources/PrivacyInfo.xcprivacy"
 test -x "$app/Contents/Helpers/highwater"
 Scripts/check-release "$app"

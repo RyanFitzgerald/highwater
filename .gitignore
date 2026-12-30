@@ -8,7 +8,7 @@ xcuserdata/
 *.xcresult/
 *.xctestplan.tmp
 
-# Local configuration and signing material
+# Local configuration and private credentials
 .env
 .env.*
 !.env.example

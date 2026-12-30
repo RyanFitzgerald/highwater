@@ -1,0 +1,29 @@
+#!/bin/bash
+# Build from this checkout and install for the current user.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+if [[ ! -x "$DEVELOPER_DIR/usr/bin/xcodebuild" ]]; then
+  echo 'Install Xcode in Applications and open it once. For a custom location, set DEVELOPER_DIR.' >&2
+  exit 1
+fi
+
+apps="$HOME/Applications"
+target="$apps/Highwater.app"
+if [[ -e "$target" || -L "$target" ]]; then
+  echo "Highwater already exists at $target. Quit it and move the old app aside before updating." >&2
+  exit 1
+fi
+
+Scripts/release
+mkdir -p "$apps"
+stage=$(mktemp -d "$apps/.highwater.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+ditto "${HW_DERIVED_DATA:-.build-local}/Build/Products/Release/Highwater.app" "$stage/Highwater.app"
+mv -n "$stage/Highwater.app" "$apps/"
+if [[ -e "$stage/Highwater.app" ]]; then
+  echo "Could not install Highwater without replacing an existing app." >&2
+  exit 1
+fi
+echo "Installed $target. Look for the H in the menu bar."
+open "$target"

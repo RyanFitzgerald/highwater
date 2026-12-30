@@ -30,7 +30,7 @@ public struct PlatformSettingsView: View {
                 case .requiresApproval:
                     Label("Approve Highwater in System Settings to enable launch at login.",
                           systemImage: "exclamationmark.triangle")
-                case .unavailable: Text("Login status is unavailable. Check the installed app and its signature.")
+                case .unavailable: Text("Login status is unavailable. Check Login Items in System Settings.")
                 case .disabled, .enabled: EmptyView()
                 }
                 if let error = monitor.loginError { Label(error, systemImage: "exclamationmark.triangle") }
