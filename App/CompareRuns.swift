@@ -151,20 +151,7 @@ struct CompareRuns: View {
               Spacer()
               Button("Copy comparison") { copy(result) }.disabled(!result.sufficient)
             }
-            Picker("Baseline", selection: $selected) {
-              Text("Median of 5 previous runs").tag(String?.none)
-              ForEach(
-                archive.filter {
-                  $0.id != id && $0.project == record.project && $0.start < record.start
-                }
-              ) { prior in
-                Text(
-                  String(prior.id.prefix(6)) + " · " + prior.start.formatted() + " · "
-                    + (prior.task ?? "No label")
-                )
-                .tag(Optional(prior.id))
-              }
-            }
+            baselinePicker(for: record)
             if let reason = result.run.exclusion {
               Label(reason, systemImage: "info.circle")
             } else if !result.sufficient {
@@ -201,6 +188,20 @@ struct CompareRuns: View {
         Text("This run is no longer available.")
       }
     }.padding(22).frame(width: 700, height: 610)
+  }
+
+  private func baselinePicker(for record: SessionRecord) -> some View {
+    let previous = archive.filter {
+      $0.id != id && $0.project == record.project && $0.start < record.start
+    }
+    return Picker("Baseline", selection: $selected) {
+      Text("Median of 5 previous runs").tag(String?.none)
+      ForEach(previous) { prior in
+        let task = prior.task ?? "No label"
+        let title = "\(prior.id.prefix(6)) · \(prior.start.formatted()) · \(task)"
+        Text(title).tag(Optional(prior.id))
+      }
+    }
   }
 
   private func results(_ result: RunComparison) -> some View {
