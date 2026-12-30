@@ -1,0 +1,51 @@
+name: Website
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', '.github/workflows/site.yml']
+  workflow_run:
+    workflows: ['Mac release']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'RyanFitzgerald/highwater' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Link to the installer only when all release files are public
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/releases" --jq '[.[] | select(.draft == false and .prerelease == false)][0].assets[]?.name' > "$RUNNER_TEMP/files"
+          if grep -Fxq Highwater.dmg "$RUNNER_TEMP/files" && grep -Fxq Highwater.zip "$RUNNER_TEMP/files" && grep -Fxq SHA256SUMS "$RUNNER_TEMP/files"; then
+            base="https://github.com/$GITHUB_REPOSITORY/releases/latest/download"
+            sed -i "s|guide.html#install|$base/Highwater.dmg|g; s|Get Highwater|Download for Mac|g" docs/index.html
+            sed -i "/id=\"install\"/a <p><a href=\"$base/Highwater.dmg\">Download Highwater.dmg</a>. Open the disk image, drag Highwater into Applications and open it. You can also use the <a href=\"$base/Highwater.zip\">ZIP archive</a> or check the <a href=\"$base/SHA256SUMS\">checksums</a>.</p><h2>Build from source</h2>" docs/guide.html
+          fi
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: docs
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: deployment

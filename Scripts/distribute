@@ -1,0 +1,50 @@
+#!/bin/bash
+# Sign a copy of the verified Release build. Never upload an ad hoc build.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+version="${1:?Supply the version without v}"
+source="${HW_DERIVED_DATA:-.build-local}/Build/Products/Release/Highwater.app"
+[[ $(plutil -extract CFBundleShortVersionString raw "$source/Contents/Info.plist") == "$version" ]]
+Scripts/check-release "$source"
+id="${HW_SIGN_IDENTITY:-Developer ID Application: Sidewave Digital Inc. (5F8798FKH7)}"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+umask 077
+if [[ -n ${HW_NOTARY_PROFILE:-} ]]; then
+  auth=(--keychain-profile "$HW_NOTARY_PROFILE")
+else
+  : "${APPLE_API_KEY_P8:?}" "${APPLE_API_KEY_ID:?}" "${APPLE_API_ISSUER:?}"
+  printf '%s\n' "$APPLE_API_KEY_P8" > "$work/notary.p8"
+  unset APPLE_API_KEY_P8
+  auth=(--key "$work/notary.p8" --key-id "$APPLE_API_KEY_ID" --issuer "$APPLE_API_ISSUER")
+fi
+umask 022
+notarize() {
+  xcrun notarytool submit "$1" "${auth[@]}" --wait --timeout 30m --output-format plist > "$work/status.plist"
+  plutil -p "$work/status.plist"
+  [[ $(plutil -extract status raw "$work/status.plist") == Accepted ]]
+  xcrun stapler staple "$2"
+  xcrun stapler validate "$2"
+}
+app="$work/image/Highwater.app"
+mkdir "$work/image"
+ditto --norsrc --noextattr "$source" "$app"
+for item in "$app/Contents/Helpers/highwater" "$app"; do
+  codesign --force --options runtime --timestamp --sign "$id" "$item"
+done
+codesign --verify --deep --strict --all-architectures "$app"
+for item in "$app/Contents/Helpers/highwater" "$app"; do
+  codesign -dv --verbose=4 "$item" 2>&1 | grep '^TeamIdentifier=5F8798FKH7$'
+done
+ditto -c -k --keepParent "$app" "$work/submit.zip"
+notarize "$work/submit.zip" "$app"
+out=".build-local/release/$version"
+mkdir -p "$out"
+ditto -c -k --keepParent "$app" "$out/Highwater.zip"
+ln -s /Applications "$work/image/Applications"
+hdiutil create -quiet -ov -format UDZO -fs HFS+ -volname Highwater -srcfolder "$work/image" "$out/Highwater.dmg"
+codesign --force --timestamp --sign "$id" "$out/Highwater.dmg"
+notarize "$out/Highwater.dmg" "$out/Highwater.dmg"
+(cd "$out" && shasum -a 256 Highwater.dmg Highwater.zip > SHA256SUMS)
+Scripts/verify-download "$version" "$out"

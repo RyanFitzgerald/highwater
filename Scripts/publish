@@ -1,0 +1,22 @@
+#!/bin/bash
+# Trigger the upstream workflow only from a clean, versioned checkout.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repo=RyanFitzgerald/highwater
+fail() { echo "$1" >&2; exit 1; }
+[[ $(git branch --show-current) == main ]] || fail 'Switch to main.'
+[[ -z $(git status --porcelain) ]] || fail 'Commit the release files first.'
+[[ $(gh repo view --json nameWithOwner -q .nameWithOwner) == "$repo" ]] || fail 'Check the upstream repository.'
+version=$(awk '/MARKETING_VERSION:/ {gsub(/"/, "", $2); print $2}' project.yml)
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail 'Check the marketing version.'
+tag="v$version"
+grep -Fxq "## $version" CHANGELOG.md || fail 'Add release notes.'
+names=$(gh secret list --repo "$repo" --json name --jq '.[].name')
+for name in CSC_LINK CSC_KEY_PASSWORD APPLE_API_KEY_P8 APPLE_API_KEY_ID APPLE_API_ISSUER; do
+  grep -Fxq "$name" <<< "$names" || fail "Missing release secret $name"
+done
+git fetch origin main
+git merge-base --is-ancestor origin/main HEAD || fail 'Update main first.'
+[[ -z $(git ls-remote --tags origin "refs/tags/$tag") ]] || fail 'This tag already exists on GitHub.'
+git push --atomic origin HEAD:refs/heads/main "HEAD:refs/tags/$tag"
+echo "Follow the release at https://github.com/$repo/actions/workflows/release.yml"

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Get started with Highwater for Mac</title>
+  <meta name="description" content="Install Highwater, monitor a project, track a command and connect a local MCP client.">
+  <meta property="og:image" content="https://ryanfitzgerald.github.io/highwater/assets/share.png">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="guide">
+  <header class="wrap">
+    <a href="./" aria-label="Highwater home"><img class="logo" src="assets/wordmark.svg" alt="Highwater"></a>
+    <nav aria-label="Main"><a href="./#tour">Tour</a><a href="./#replay">Demo</a><a href="./">Home</a>
+      <a class="git" href="https://github.com/RyanFitzgerald/highwater"><img src="assets/github.svg" alt="">GitHub <span>↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <div class="eyebrow">Mac guide</div><h1>Get started.</h1>
+    <p>Highwater runs on Apple silicon and Intel Macs with macOS 14 or later.</p>
+    <h2 id="install">Install Highwater</h2>
+    <p>Build the app from source with Xcode and Swift 6. Use Terminal to run the commands below. The first build downloads TOMLDecoder.</p>
+    <pre><code>git clone https://github.com/RyanFitzgerald/highwater.git
+cd highwater
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+Scripts/release
+open .build-local/Build/Products/Release/Highwater.app</code></pre>
+    <p>To keep the app, quit it and copy <strong>Highwater.app</strong> from the Release folder to Applications. Launch that copy before you enable login launch or install the optional command.</p>
+    <h2 id="monitor">Watch a build</h2>
+    <ol><li>Click the H in the menu bar and select <strong>Open Highwater</strong>.</li>
+      <li>Choose <strong>Add project</strong> and select a local checkout. Wait for the first scan to finish.</li>
+      <li>Select <strong>Mark now</strong>. Run a build. Open <strong>Storage</strong> to see how much each watched folder grew.</li>
+      <li>Open <strong>Timeline</strong>. Select a warning to see its peak and the work that overlapped it.</li></ol>
+    <img src="assets/RecoveredTimeline.png" alt="A sample Timeline shows the four-minute memory warning and two remaining workers." width="1096" loading="lazy">
+    <h2 id="agents">Track an agent</h2>
+    <p>Open <strong>Workspaces → Agent sessions</strong> to compare running tools. Highwater groups supported agents and their visible child processes. You can use this view without granting agent access.</p>
+    <p>For saved run summaries, open <strong>Workspaces → Tracked runs</strong> and install the optional command. With Highwater open, run this example from a watched checkout. It requires Codex on your path.</p>
+    <pre><code>highwater run --memory 6GiB --disk-growth 4GiB -- codex
+highwater runs --json</code></pre>
+    <h2 id="mcp">Connect an MCP client</h2>
+    <p>Under <strong>Settings → Agent access</strong>, choose <strong>Read only</strong>. Select your client, check the destination and close the client. Select <strong>Review setup</strong>, confirm the change and reopen the client. Keep any configuration backup private.</p>
+    <p>Try asking which processes are using the most memory. Your client decides what it shares with its provider. Switch access off when you finish.</p>
+    <h2>Keep control of your data</h2>
+    <p>Use <strong>Clear history</strong> to remove past measurements and keep your watches. Use <strong>Reset Highwater</strong> to remove local app data and settings before you uninstall the app.</p>
+    <p><a href="https://github.com/RyanFitzgerald/highwater/blob/main/GUIDE.md">Read the complete manual →</a></p>
+  </main>
+  <footer class="wrap"><a href="./"><img class="logo" src="assets/wordmark.svg" alt="Highwater"></a><a href="https://github.com/RyanFitzgerald/highwater/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/RyanFitzgerald/highwater/security/policy">Security</a><a href="https://github.com/RyanFitzgerald/highwater">GitHub ↗</a></footer>
+</body>
+</html>

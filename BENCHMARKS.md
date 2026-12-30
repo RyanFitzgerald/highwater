@@ -178,4 +178,4 @@ Both modes met the proposed ten-minute idle limits on this Mac. Package idle wak
 
 ### Menu and outstanding measurements
 
-The hosted Debug test rendered a healthy demo menu offscreen 30 times after warm-up. The p95 was 31.51 ms from host creation to bitmap capture. This excludes status-item activation and display presentation. The launch-to-first-menu time, 30 actual warm opens and main-thread stall limit still need a trace. Repeat the two-hour soak and five-day normal-use trial before release qualification. See the [verification instructions](README.md#verification) for test commands.
+The hosted Debug test rendered a healthy demo menu offscreen 30 times after warm-up. The p95 was 31.51 ms from host creation to bitmap capture. This excludes status-item activation and display presentation. The launch-to-first-menu time, 30 actual warm opens and main-thread stall limit still need a trace. Repeat the two-hour soak and five-day normal-use trial before release qualification. See the [verification instructions](GUIDE.md#verification) for test commands.

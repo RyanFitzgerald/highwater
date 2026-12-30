@@ -1,0 +1,5 @@
+Highwater uses the project artwork in brand/ and demo captures from IntegrationTests/ScreenTests.swift.
+The ocean illustration was generated for Highwater with OpenAI ImageGen.
+Inter is distributed under the SIL Open Font License. See inter.txt.
+The Apple and GitHub marks identify their respective platforms. Their SVG files
+come from Workmat. See marks-license.txt for the source license.

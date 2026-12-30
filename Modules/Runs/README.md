@@ -108,4 +108,4 @@ Run the bundled helper with `highwater mcp`. It accepts newline-delimited JSON-R
 
 The app supplies an optional `AgentHandler` when it creates the run service. The helper sends typed requests. The server checks the peer and resolves the current project from the helper's working directory. The handler checks access, mode, project and action again. The Unix socket limits access to the Mac account. The executable name is a routing check and does not authenticate a specific MCP client. Only enable access when you trust the local clients on that account.
 
-The agent access setting governs these MCP tools. Existing `status`, `runs` and command registration remain independent. See [setup and examples](../../README.md#connect-an-agent-with-mcp).
+The agent access setting governs these MCP tools. Existing `status`, `runs` and command registration remain independent. See [setup and examples](../../GUIDE.md#connect-an-agent-with-mcp).
