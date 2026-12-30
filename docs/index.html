@@ -102,11 +102,11 @@
         <div class="termbar"><i class="lights"></i>Terminal</div>
         <div class="commands" aria-label="Example command">
           <button data-cmd="run" aria-pressed="true">Run</button><button data-cmd="ports" aria-pressed="false">Ports</button><button data-cmd="history" aria-pressed="false">Timeline</button>
-          <button id="copy">Copy</button>
+          <button id="copy" aria-live="polite">Copy</button>
         </div>
         <pre><span>$ </span><code id="command">highwater run --memory 6GiB \
   --disk-growth 4GiB -- codex</code></pre>
-        <p id="hint">Run from a watched project with Highwater open. The budget sets a warning, not a hard limit.</p>
+        <p id="hint">Run from a watched project with Highwater open. Highwater warns you when the run exceeds a budget.</p>
       </div>
     </section>
     <section class="faq wrap">
