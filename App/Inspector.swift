@@ -251,7 +251,7 @@ struct Inspector: View {
       HStack {
         Segments(
           options: options.map { ($0, $0.rawValue) },
-          selection: Binding(get: { tab }, set: select))
+          selection: tab, onSelect: select)
         Spacer(minLength: 0)
         if !activity { HWRange(model: model) }
       }

@@ -2,14 +2,25 @@ import SwiftUI
 
 struct Segments<Value: Hashable>: View {
   let options: [(Value, String)]
-  @Binding var selection: Value
+  let selection: Value
+  let onSelect: (Value) -> Void
+
+  init(options: [(Value, String)], selection: Value, onSelect: @escaping (Value) -> Void) {
+    self.options = options
+    self.selection = selection
+    self.onSelect = onSelect
+  }
+
+  init(options: [(Value, String)], selection: Binding<Value>) {
+    self.init(options: options, selection: selection.wrappedValue) { selection.wrappedValue = $0 }
+  }
 
   var body: some View {
     HStack(spacing: 1) {
       ForEach(options, id: \.0) { option, title in
         let selected = option == selection
         Button {
-          selection = option
+          onSelect(option)
         } label: {
           Text(title).font(.system(size: 12.5, weight: .medium))
             .foregroundStyle(selected ? Color.ink : Color.muted)
