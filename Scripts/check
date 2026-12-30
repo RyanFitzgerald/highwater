@@ -1,0 +1,12 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+cmp Fixtures/rules.json Modules/Safety/Tests/SafetyKitTests/Fixtures/rules.json
+cmp Fixtures/rules.json Modules/Processes/Tests/ProcessKitTests/Fixtures/rules.json
+(cd Scripts/Benchmarks && python3 -B -m unittest test_fixture.py)
+swift test
+for package in Modules/*/Package.swift; do
+  if [[ -f "$package" ]]; then swift test --package-path "$(dirname "$package")"; fi
+done
+Scripts/smoke

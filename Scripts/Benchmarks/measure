@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+work=$(/usr/bin/mktemp -d -t highwater-measure)
+trap 'rm -f "$work/probe"; rmdir "$work"' EXIT
+/usr/bin/xcrun clang -std=c11 -D_DARWIN_C_SOURCE -Wall -Wextra -Werror -O2 "$(dirname "$0")/probe.c" -o "$work/probe"
+"$work/probe" "$@"

@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+app="${HW_BENCH_APP:-.build-local/Build/Products/Release/Highwater.app}"
+options=(--benchmark-idle)
+duration=(30)
+network=0
+for option in "$@"; do
+  case "$option" in
+    --full) options+=(--benchmark-full); duration=(--full 600);;
+    --network) options+=(--benchmark-network); network=1;;
+    *) echo 'Usage: idle [--full] [--network]' >&2; exit 2;;
+  esac
+done
+"$app/Contents/MacOS/Highwater" "${options[@]}" &
+pid=$!
+sleep 10
+pids=("$pid")
+if (( network )); then
+  helper="$(pgrep -P "$pid" -x nettop)" || { echo 'Missing network helper' >&2; exit 1; }
+  pids+=("$helper")
+fi
+Scripts/Benchmarks/measure "${duration[@]}" "${pids[@]}"
+wait "$pid"

@@ -1,0 +1,6 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+xcodebuild -quiet -project Highwater.xcodeproj -scheme Highwater -configuration Debug -destination 'platform=macOS' -derivedDataPath .build-local build
+open -n .build-local/Build/Products/Debug/Highwater.app --args --demo

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="Highwater Dock icon">
+  <title>Highwater Dock icon</title>
+<defs>
+  <linearGradient id="base" x2=".48" y2="1"><stop stop-color="#144C9B"/><stop offset=".34" stop-color="#051E50"/><stop offset="1" stop-color="#020E2E"/></linearGradient>
+  <radialGradient id="halo" cx="0.12" cy="-0.05" r=".63"><stop stop-color="#168CFF" stop-opacity=".65"/><stop offset="1" stop-color="#0E56AF" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rim" x2=".32" y2="1"><stop stop-color="#6ADFEE"/><stop offset=".19" stop-color="#1665CF"/><stop offset=".54" stop-color="#0A3072"/><stop offset=".94" stop-color="#071F5A"/><stop offset="1" stop-color="#1458BE"/></linearGradient>
+  <linearGradient id="crest" x2=".18" y2="1"><stop stop-color="white"/><stop offset=".5" stop-color="#E6F4FF"/><stop offset=".84" stop-color="#C5E5FF"/><stop offset="1" stop-color="#92CFFF"/></linearGradient>
+  <linearGradient id="sea" x1=".1" y1="0" x2=".96" y2=".37"><stop stop-color="#0AFFEF"/><stop offset=".52" stop-color="#00C6F7"/><stop offset="1" stop-color="#0878FF"/></linearGradient>
+  <linearGradient id="edge" x2=".1" y2="1"><stop stop-color="#FFFFFF"/><stop offset=".58" stop-color="#DEF4FF"/><stop offset="1" stop-color="#B4DCFF"/></linearGradient>
+  <linearGradient id="shine" x2=".16" y2="1"><stop stop-color="#94FFFF"/><stop offset=".54" stop-color="#15C2FE"/><stop offset="1" stop-color="#23DBFC"/></linearGradient>
+  <linearGradient id="wave" x1=".38" y1=".05" x2=".63" y2=".72"><stop stop-color="white" stop-opacity="0"/><stop offset=".6" stop-color="white" stop-opacity=".9"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+  <filter id="shadow" x="-35%" y="-35%" width="170%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="10"/></filter>
+  <filter id="soft" x="-40%" y="-40%" width="180%" height="180%" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="9"/></filter>
+  <clipPath id="cut"><path d="M6 196V19C6 8.5 14.5 0 25 0H89C99.5 0 108 8.5 108 19V149C140 144 175 117 212 108V19C212 8.5 220.5 0 231 0H295C305.5 0 314 8.5 314 19V164C198 125 123 236 6 196Z"/></clipPath>
+  <clipPath id="water"><path d="M6 210C43.39 222.78 76.48 220.15 108 211.91V301C108 311.5 99.5 320 89 320H25C14.5 320 6 311.5 6 301Z M212 176.91C243.6 168.43 276.68 165.45 314 178V301C314 311.5 305.5 320 295 320H231C220.5 320 212 311.5 212 301Z"/></clipPath>
+</defs>
+<path d="M512 100C690 100 760 99 820 134C855 154 882 183 899 222C925 283 924 335 924 512C924 689 925 741 899 802C882 841 855 870 820 890C760 925 690 924 512 924C334 924 264 925 204 890C169 870 142 841 125 802C99 741 100 689 100 512C100 335 99 283 125 222C142 183 169 154 204 134C264 99 334 100 512 100Z" fill="#020B26" opacity=".22" transform="translate(0 13)" filter="url(#shadow)"/>
+<path d="M512 100C690 100 760 99 820 134C855 154 882 183 899 222C925 283 924 335 924 512C924 689 925 741 899 802C882 841 855 870 820 890C760 925 690 924 512 924C334 924 264 925 204 890C169 870 142 841 125 802C99 741 100 689 100 512C100 335 99 283 125 222C142 183 169 154 204 134C264 99 334 100 512 100Z" fill="url(#base)" stroke="url(#rim)" stroke-width="5"/>
+<path d="M512 100C690 100 760 99 820 134C855 154 882 183 899 222C925 283 924 335 924 512C924 689 925 741 899 802C882 841 855 870 820 890C760 925 690 924 512 924C334 924 264 925 204 890C169 870 142 841 125 802C99 741 100 689 100 512C100 335 99 283 125 222C142 183 169 154 204 134C264 99 334 100 512 100Z" fill="url(#halo)"/>
+<g transform="translate(261.6 253.6) scale(1.565)">
+  <g fill="#00041B" opacity=".86" transform="translate(0 13)" filter="url(#shadow)">
+    <path d="M6 196V19C6 8.5 14.5 0 25 0H89C99.5 0 108 8.5 108 19V149C140 144 175 117 212 108V19C212 8.5 220.5 0 231 0H295C305.5 0 314 8.5 314 19V164C198 125 123 236 6 196Z"/><path d="M6 210C43.39 222.78 76.48 220.15 108 211.91V301C108 311.5 99.5 320 89 320H25C14.5 320 6 311.5 6 301Z M212 176.91C243.6 168.43 276.68 165.45 314 178V301C314 311.5 305.5 320 295 320H231C220.5 320 212 311.5 212 301Z"/>
+  </g>
+  <path d="M6 196V19C6 8.5 14.5 0 25 0H89C99.5 0 108 8.5 108 19V149C140 144 175 117 212 108V19C212 8.5 220.5 0 231 0H295C305.5 0 314 8.5 314 19V164C198 125 123 236 6 196Z" fill="url(#crest)"/>
+  <g clip-path="url(#cut)">
+    <path d="M8 205V24Q8 0 31 0H89 M213 116V19Q213 0 233 0H304" fill="none" stroke="#FFFFFF" stroke-width="20" filter="url(#soft)"/>
+    <path d="M112 141V15M318 175V20" fill="none" stroke="#547FAF" stroke-width="19" opacity=".35" filter="url(#soft)"/>
+    <path d="M8 185C131 210 172 77 311 112L313 174C194 135 120 247 8 206Z" fill="url(#wave)"/>
+  </g>
+  <path d="M6 196V19C6 8.5 14.5 0 25 0H89C99.5 0 108 8.5 108 19V149C140 144 175 117 212 108V19C212 8.5 220.5 0 231 0H295C305.5 0 314 8.5 314 19V164C198 125 123 236 6 196Z" fill="none" stroke="url(#edge)" stroke-width="1.2"/>
+  <path d="M6 210C43.39 222.78 76.48 220.15 108 211.91V301C108 311.5 99.5 320 89 320H25C14.5 320 6 311.5 6 301Z M212 176.91C243.6 168.43 276.68 165.45 314 178V301C314 311.5 305.5 320 295 320H231C220.5 320 212 311.5 212 301Z" fill="url(#sea)"/>
+  <g clip-path="url(#water)">
+    <path d="M10 205V300Q10 317 25 318H84 M217 170V302Q217 317 230 318H275" stroke="#21FFFF" stroke-width="10" opacity=".85" fill="none" filter="url(#soft)"/>
+    <path d="M111 208V307M317 168V304" fill="none" stroke-width="12" stroke="#005DF6" opacity=".52" filter="url(#soft)"/>
+  </g>
+  <path d="M6 210C43.39 222.78 76.48 220.15 108 211.91V301C108 311.5 99.5 320 89 320H25C14.5 320 6 311.5 6 301Z M212 176.91C243.6 168.43 276.68 165.45 314 178V301C314 311.5 305.5 320 295 320H231C220.5 320 212 311.5 212 301Z" fill="none" stroke="url(#shine)" stroke-width="1.5"/>
+</g>
+</svg>

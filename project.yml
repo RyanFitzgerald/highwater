@@ -1,0 +1,114 @@
+name: Highwater
+options:
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+  generateEmptyDirectories: false
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGN_IDENTITY: "-"
+    CODE_SIGN_STYLE: Manual
+    ENABLE_APP_SANDBOX: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: 1
+    GENERATE_INFOPLIST_FILE: YES
+  configs:
+    Release:
+      DEPLOYMENT_POSTPROCESSING: YES
+      STRIP_INSTALLED_PRODUCT: YES
+      STRIP_STYLE: debugging
+packages:
+  TOMLDecoder:
+    url: https://github.com/dduan/TOMLDecoder.git
+    exactVersion: 0.4.5
+  Platform:
+    path: Modules/Platform
+  Transfers:
+    path: Modules/Transfers
+  Runs:
+    path: Modules/Runs
+  Investigation:
+    path: Modules/Investigation
+  Processes:
+    path: Modules/Processes
+  Safety:
+    path: Modules/Safety
+  Disk:
+    path: Modules/Disk
+  Core:
+    path: .
+targets:
+  Highwater:
+    type: application
+    platform: macOS
+    sources:
+      - App
+      - brand/macOS/Highwater.xcassets
+    postBuildScripts:
+      - name: Bundle highwater CLI
+        inputFiles: ["$(BUILT_PRODUCTS_DIR)/highwater"]
+        outputFiles: ["$(TARGET_BUILD_DIR)/$(CONTENTS_FOLDER_PATH)/Helpers/highwater"]
+        script: |
+          mkdir -p "$(dirname "$SCRIPT_OUTPUT_FILE_0")"
+          /usr/bin/install -m 755 "$SCRIPT_INPUT_FILE_0" "$SCRIPT_OUTPUT_FILE_0"
+    dependencies:
+      - package: TOMLDecoder
+      - package: Platform
+        product: PlatformKit
+      - package: Transfers
+        product: TransferKit
+      - target: HighwaterCLI
+        embed: false
+      - package: Runs
+        product: RunKit
+      - package: Investigation
+        product: InvestigationKit
+      - package: Processes
+        product: ProcessKit
+      - package: Safety
+        product: SafetyKit
+      - package: Disk
+        product: DiskKit
+      - package: Core
+        product: HighwaterCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.highwater.mac
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_LSUIElement: YES
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.developer-tools
+        INFOPLIST_KEY_NSHumanReadableCopyright: "Highwater"
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+  HighwaterCLI:
+    type: tool
+    platform: macOS
+    sources: [Modules/Runs/Sources/highwater]
+    settings:
+      PRODUCT_NAME: highwater
+      PRODUCT_MODULE_NAME: HighwaterCLI
+      PRODUCT_BUNDLE_IDENTIFIER: app.highwater.cli
+      SKIP_INSTALL: YES
+    dependencies:
+      - package: Runs
+        product: RunKit
+  HighwaterIntegrationTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [IntegrationTests]
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: app.highwater.tests
+    dependencies:
+      - target: Highwater
+      - package: Core
+        product: HighwaterCore
+schemes:
+  Highwater:
+    build:
+      targets:
+        Highwater: all
+        HighwaterIntegrationTests: [test]
+    test:
+      targets:
+        - HighwaterIntegrationTests

@@ -1,0 +1,9 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export DEVELOPER_DIR="${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}"
+derived="${HW_DERIVED_DATA:-.build-local}"
+mkdir -p .build-local/screens
+TEST_RUNNER_HW_TEST_SCREEN_DIR="$PWD/.build-local/screens" xcodebuild -quiet -project Highwater.xcodeproj -scheme Highwater -configuration Debug -destination 'platform=macOS' -derivedDataPath "$derived" test
+HW_TEST_INSTANCE="$(uuidgen)" python3 Modules/Runs/Tests/Terminal/ctrl_c.py "$derived"/Build/Products/Debug/Highwater.app/Contents/Helpers/highwater
+Scripts/check-contrast "$derived"/Build/Products/Debug/Highwater.app/Contents/Resources/Assets.car

@@ -1,0 +1,32 @@
+#!/usr/bin/python3
+"""Check the four compiled Mac appearances without changing the user's settings."""
+
+import json
+import subprocess
+import sys
+
+catalog = json.loads(subprocess.check_output(["xcrun", "assetutil", "--info", sys.argv[1]]))
+
+
+def luminance(rgb):
+    def linear(c):
+        return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+    return sum(linear(c) * w for c, w in zip(rgb, (.2126, .7152, .0722)))
+
+
+for name in ("HWActiveText", "HWMuted", "HWRule"):
+    readings = {}
+    for item in catalog:
+        if item.get("Name") != name:
+            continue
+        appearance = item.get("Appearance", "")
+        dark = "Dark" in appearance
+        high = "Accessibility" in appearance
+        readings[dark, high] = luminance(item["Color components"])
+    if len(readings) != 4:
+        sys.exit(f"{name} is missing a light, dark or high contrast variant")
+    for dark in (False, True):
+        regular, increased = (readings[dark, high] for high in (False, True))
+        if not (regular < increased if dark else regular > increased):
+            sys.exit(f"{name} has no contrast increase in dark={dark}")
+print("PASS light and dark contrast variants in the app bundle")

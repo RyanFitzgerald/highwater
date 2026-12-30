@@ -1,0 +1,308 @@
+#!/usr/bin/python3 -B
+"""Run DiskKit in a separate Release process. No app, settings or user paths."""
+import argparse
+from contextlib import contextmanager
+import json
+import math
+import os
+from pathlib import Path
+import select
+import signal
+import stat
+import subprocess
+import tempfile
+import time
+
+from fixture import BLOCK, Fixture, MIB, interrupt, run, wait_until
+
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def now():
+    # Same clock as DispatchTime.uptimeNanoseconds, including across processes.
+    return time.clock_gettime(time.CLOCK_UPTIME_RAW)
+
+
+def count(f, root):
+    """Independent, no-follow metadata walk. Return files, directories (incl. root), bytes."""
+    files, dirs, size = 0, 0, 0
+    stack = [(root,)]
+    while stack:
+        path = stack.pop()
+        dirs += 1
+        with f.directory(path) as parent, os.scandir(parent) as entries:
+            for entry in entries:
+                info = entry.stat(follow_symlinks=False)
+                child = path + (entry.name,)
+                f.verify(child, info)
+                if stat.S_ISDIR(info.st_mode):
+                    stack.append(child)
+                else:
+                    require(stat.S_ISREG(info.st_mode), "Unexpected file type")
+                    files += 1
+                    size += info.st_blocks * 512
+    return files, dirs, size
+
+
+def p95(values):
+    return sorted(values)[math.ceil(len(values) * .95) - 1]
+
+
+class Collector:
+    def __init__(self, process):
+        self.process = process
+        self.events = []
+        self.samples = []
+        print(self.receive(10))
+
+    def send(self, request):
+        self.process.stdin.write((request + "\n").encode())
+
+    def receive(self, timeout):
+        if not select.select([self.process.stdout], [], [], max(timeout, 0))[0]:
+            raise TimeoutError(f"No matching response. Last snapshots {self.events[-2:]}")
+        line = self.process.stdout.readline()
+        require(line, "DiskKit host exited early")
+        row = json.loads(line)
+        if "time" in row:
+            row["time"] /= 1e9
+        if "id" in row:
+            require(not row["memoryOnly"] and row["health"] in ("warming", "stale", "live"), row)
+            require(row["depth"] <= row["peakDepth"] <= 4096 and not row["lost"], row)
+            self.events.append(row)
+        return row
+
+    def wait(self, match, timeout=30):
+        end = now() + timeout
+        while now() < end:
+            row = self.receive(end - now())
+            if match(row):
+                return row
+        raise TimeoutError("Collector deadline passed")
+
+    def sample(self):
+        self.send("sample")
+        self.samples.append(self.wait(lambda e: "cpu" in e, 3))
+
+    def live(self, root, size, after=0, timeout=30):
+        def matches(e):
+            return (e["id"] == root and e["health"] == "live" and e["time"] >= after
+                    and e["bytes"] == size and e["depth"] == 0)
+        return next((e for e in self.events if matches(e)), None) or self.wait(matches, timeout)
+
+    def report(self):
+        a, b = self.samples[0], self.samples[-1]
+        duration = b["time"] - a["time"]
+        cpu = 100 * (b["cpu"] - a["cpu"]) / duration
+        writes = (b["written"] - a["written"]) / MIB
+        footprint = p95([s["footprint"] for s in self.samples]) / MIB
+        peak = b["peak"] / MIB
+        print(f"seconds={duration:.4f} samples={len(self.samples)} cpu_pct={cpu:.4f} "
+              f"writes_MiB={writes:.4f} p95_MiB={footprint:.3f} peak_MiB={peak:.3f} "
+              f"store_max={max(e['store'] for e in self.events)} "
+              f"queue_peak={max(e['peakDepth'] for e in self.events)}")
+        return cpu, footprint, peak
+
+
+@contextmanager
+def collector(binary, f):
+    # Register the database with the same identity checks as the workload.
+    f.make_dir(("store",))
+    files = [("store", "disk.sqlite" + suffix) for suffix in ("", "-wal", "-shm")]
+    with f.directory(("store",)) as parent:
+        for path in files:
+            f.create(path, parent)
+    with subprocess.Popen([binary], cwd=f.root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          bufsize=0) as process:
+        try:
+            yield Collector(process)
+        finally:
+            process.stdin.close()
+            try:
+                process.wait(timeout=12)
+            except subprocess.TimeoutExpired:
+                process.kill()
+                raise
+        require(process.returncode == 0, "Collector failed to close")
+    with f.directory(("store",)) as parent:
+        for path in files:
+            try:
+                f.remove(path, parent)
+            except FileNotFoundError:
+                if path == files[0]:
+                    raise
+                del f.entries[path]  # SQLite can remove its side files on close.
+    f.remove(("store",), f.fd)
+
+
+def index(binary, f, full):
+    run(f, argparse.Namespace(mode="index", full=full, prepare=0, hold=0))
+    roots = [f"project-{i}" for i in range(10 if full else 2)]
+    expected = {name: count(f, name) for name in roots}
+    for files, dirs, size in expected.values():
+        require((files, dirs) == ((10000, 1001) if full else (16, 5)) and size > 0, expected)
+    print(f"independent_bytes={sum(v[2] for v in expected.values())}")
+    for label in ("first", "warm"):
+        with collector(binary, f) as c:
+            c.sample()
+            start = now()
+            c.send(" ".join(roots))
+            pending = set(roots)
+            while pending:
+                row = c.wait(lambda e: e["health"] == "live", start + 90 - now())
+                actual = row["files"], row["dirs"], row["bytes"]
+                require(actual == expected[row["id"]] and row["delta"] == 0, row)
+                pending.discard(row["id"])
+            elapsed = row["time"] - start
+            c.sample()
+            print(f"index={label} all_live_s={elapsed:.4f}")
+            _, _, peak = c.report()
+            if label == "warm":
+                require(elapsed <= 60 and 0 < peak <= 120, "Warm index target missed")
+
+
+def baseline(c, f):
+    c.send("project")
+    e = c.live("project", count(f, "project")[2])
+    require(e["delta"] == 0, e)
+
+
+def churn(binary, f, full):
+    operations, rate = (12000, 100) if full else (40, 20)
+    f.make_dir(("project",))
+    with collector(binary, f) as c, f.directory(("project",)) as parent:
+        baseline(c, f)
+        c.sample()
+        start = time.monotonic()
+        for i in range(operations):
+            wait_until(start + i / rate)
+            if i and i % rate == 0:
+                c.sample()
+            path = ("project", f"product-{i // 2}")
+            if i % 2:
+                f.remove(path, parent)
+            else:
+                f.create(path, parent, b"x")
+        last = now()
+        wait_until(start + operations / rate)
+        duration = time.monotonic() - start
+        c.sample()
+        require(count(f, "project") == (0, 1, 0), "Churn tree did not drain")
+        final = c.live("project", 0, last, last + 30 - now())
+        active = [e for e in c.events if c.samples[0]["time"] < e["time"] < last
+                  and e["health"] == "live"]
+        print(f"operations={operations} duration_s={duration:.4f} live_during={len(active)} "
+              f"coalesced={final['coalesced']} settle_s={final['time']-last:.4f} final_bytes=0")
+        cpu, footprint, _ = c.report()
+        require(active and final["coalesced"] > 0 and final["peakDepth"] > 0, "No event activity")
+        require(cpu <= 5 and footprint <= 100, "Churn target missed")
+
+
+def wide(binary, f, full):
+    siblings, steps = (100000, 60) if full else (64, 3)
+    f.make_dir(("wide",))
+    with f.directory(("wide",)) as parent:
+        for i in range(siblings):
+            f.create(("wide", f"entry-{i}"), parent)
+    require(count(f, "wide") == (siblings, 1, 0), "Unexpected initial wide tree")
+    f.make_dir(("project",))
+    for folder in ("clean", "logs"):
+        f.make_dir(("project", folder))
+        with f.directory(("project", folder)) as parent:
+            name = "constant" if folder == "clean" else "build.log"
+            f.create(("project", folder, name), parent, b"x" if folder == "clean" else BLOCK)
+    path = ("project", "logs", "build.log")
+    writes = []
+    with f.log(path) as fd, collector(binary, f) as c:
+        baseline(c, f)
+        c.sample()
+        c.send("project wide")
+        warming = c.wait(lambda e: e["id"] == "wide" and e["health"] == "warming")
+        start = time.monotonic()
+        for i in range(steps):
+            wait_until(start + i)
+            f.verify(path, os.fstat(fd))
+            f.write(fd, BLOCK)
+            writes.append((now(), count(f, "project")[2]))
+            # Force a repeat scan, then a dirty event during the 30 s backoff.
+            if i in (1, 6):
+                with f.log(("wide", "entry-0")) as changed:
+                    f.write(changed, BLOCK)
+                    wide_write = now()
+            wait_until(start + i + 1)
+            c.sample()
+        _, _, total = count(f, "project")
+        # APFS can allocate space for several future appends at once. Only an
+        # increase in st_blocks needs another callback, even for the last write.
+        growth = [(t, value) for i, (t, value) in enumerate(writes)
+                  if not i or value > writes[i - 1][1]]
+        c.live("project", total, growth[-1][0])
+        files, dirs, size = count(f, "wide")
+        require((files, dirs) == (siblings, 1) and size > 0, "Unexpected final wide tree")
+        wide_live = [e for e in c.events if e["id"] == "wide" and e["health"] == "live"]
+        require(wide_live and wide_live[0]["files"] == siblings and wide_live[0]["dirs"] == 1
+                and wide_live[0]["delta"] == 0 and writes[0][0] < wide_live[0]["time"], wide_live)
+        final = wide_live[-1]
+        require(final["time"] >= wide_write and final["bytes"] == size, final)
+        live = [e for e in c.events if e["id"] == "project" and e["health"] == "live"
+                and e["delta"] > 0]
+        delays = [next(e["time"] - t for e in live if e["time"] >= t and e["bytes"] >= value)
+                  for t, value in growth]
+        delayed = [e for e in c.events if e["id"] == "wide" and e["health"] == "stale" and e["reason"]]
+        serviced = [e for e in live if delayed and delayed[0]["time"] <= e["time"] < final["time"]]
+        print(f"siblings={files} first_live_s={wide_live[0]['time']-warming['time']:.4f} "
+              f"scans={final['dirs']} wide_bytes={size} small_bytes={total} appends={steps} "
+              f"allocation_increases={len(delays)} p95_delay_s={p95(delays):.4f} max_delay_s={max(delays):.4f} "
+              f"delayed={bool(delayed)} updates_during_delay={len(serviced)} "
+              f"settle_s={final['time']-wide_write:.4f}")
+        c.report()
+        require(p95(delays) <= 7, "Small project updates delayed")
+        if full:
+            require(serviced and final["delta"] == 0, "No service during wide recovery")
+
+
+def build(work):
+    scripts = Path(__file__).resolve().parent
+    package = scripts.parents[1] / "Modules/Disk"
+    command = ["swift", "build", "-c", "release", "--package-path", package, "--scratch-path", work]
+    subprocess.run(command, check=True, timeout=180)
+    products = Path(subprocess.check_output(command + ["--show-bin-path"], text=True, timeout=30).strip())
+    library = products / "libDiskKit.a"
+    inputs = [library] if library.exists() else sorted((products / "DiskKit.build").glob("*.swift.o"))
+    binary = Path(work) / "disk-collector"
+    sdk = subprocess.check_output(["xcrun", "--sdk", "macosx", "--show-sdk-path"], text=True).strip()
+    subprocess.run(["xcrun", "--sdk", "macosx", "swiftc", "-sdk", sdk, "-O", "-swift-version", "6", "-I", products,
+                    "-I", products / "Modules", scripts / "disk-collector.swift", *inputs,
+                    "-lsqlite3", "-o", binary], check=True, timeout=120)
+    return binary
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("mode", choices=["index", "churn", "wide", "all"], nargs="?", default="all")
+    parser.add_argument("--full", action="store_true")
+    args = parser.parse_args()
+    os.environ.setdefault("DEVELOPER_DIR", "/Applications/Xcode.app/Contents/Developer")
+    signal.signal(signal.SIGTERM, interrupt)
+    signal.signal(signal.SIGALRM, interrupt)
+    with tempfile.TemporaryDirectory(prefix="highwater-disk-build-") as work:
+        binary = build(work)
+        for test in (index, churn, wide):
+            if args.mode not in (test.__name__, "all"):
+                continue
+            f = Fixture(args.full)
+            try:
+                signal.alarm(720 if args.full else 150)
+                print(time.strftime("%Y-%m-%d %H:%M:%S %Z"), test.__name__, f.root, flush=True)
+                test(binary, f, args.full)
+            finally:
+                signal.alarm(0)
+                f.clean()
+            print("PASS", test.__name__, "fixture removed", flush=True)
+
+
+if __name__ == "__main__":
+    main()

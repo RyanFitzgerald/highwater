@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""Reject private build paths in either architecture of the app or its helper."""
+
+import os
+from pathlib import Path
+import re
+import sys
+
+if len(sys.argv) != 2:
+    sys.exit("Usage: Scripts/check-release /path/to/Highwater.app")
+
+contents = Path(sys.argv[1]) / "Contents"
+roots = {Path.home(), Path(__file__).resolve().parents[1]}
+prefixes = [os.fsencode(root) + b"/" for root in roots if root != Path("/")]
+# The app uses the literal "/Users/" to classify storage. Require a user component.
+user_path = re.compile(rb"/Users/[^/\x00\r\n]+/")
+failed = False
+for name in ("MacOS/Highwater", "Helpers/highwater"):
+    data = (contents / name).read_bytes()
+    if user_path.search(data) or any(prefix in data for prefix in prefixes):
+        print(f"Private build path in {name}. Do not distribute this build.", file=sys.stderr)
+        failed = True
+sys.exit(int(failed))
