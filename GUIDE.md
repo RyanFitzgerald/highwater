@@ -4,15 +4,25 @@ Highwater monitors your Mac from the menu bar. It works without a project or an 
 
 ## Build and launch
 
-Use a Mac with Xcode and the Swift 6 toolchain. The deployment target is macOS 14. The local build uses an ad hoc signature. It requires no developer account. Xcode fetches [TOMLDecoder 0.4.5](https://github.com/dduan/TOMLDecoder/tree/0.4.5) on the first build to validate Codex configuration. All other packages are local. XcodeGen is needed only after edits to project.yml or changes to the file list.
+Use a Mac with macOS 14 or later and the full Xcode app with Swift 6. Open Xcode once to complete setup. The first build downloads [TOMLDecoder 0.4.5](https://github.com/dduan/TOMLDecoder/tree/0.4.5). All other packages are local. You need XcodeGen only if you edit the project configuration or change the Xcode file list.
+
+Follow [Getting started](README.md#getting-started) to get the source. From the folder that contains `Highwater.xcodeproj`, run `./Scripts/install`. This builds the app, installs it in `~/Applications` and opens it.
+
+**Build without installing.** Run these commands from the same folder.
 
 ```sh
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-Scripts/release
+./Scripts/release
 open .build-local/Build/Products/Release/Highwater.app
 ```
 
-For a stable installation, quit Highwater, then copy Highwater.app to Applications. Start that copy before enabling login launch or installing the optional command. For an upgrade, quit the old copy and replace the app in the same location. Keep its Application Support folder. Recheck login approval in System Settings after changing the signature or location.
+**Update an installation.** Quit Highwater. Move the old app out of `~/Applications` for safekeeping. Download and extract the [latest source](https://github.com/RyanFitzgerald/highwater/releases/latest), or run `git pull --ff-only` in your clone. Run `./Scripts/install` from the updated folder. The script leaves existing apps in place if the destination is occupied. Keep your Application Support data.
+
+**Troubleshooting**
+
+- If Terminal cannot find the script, run `ls`. You should see both `Scripts` and `Highwater.xcodeproj`. Check that you extracted the ZIP and changed to the project folder.
+- If Xcode is outside Applications, set its path before you build. For example, run `export DEVELOPER_DIR="/Applications/Xcode-beta.app/Contents/Developer"` for Xcode beta.
+- If no window opens, click **H** in the menu bar and select **Open Highwater**. To stop the app completely, select **Quit Highwater**.
+- If you change the installation location, check login approval in System Settings and reinstall the optional command from the new copy.
 
 ## Start with the Mac
 

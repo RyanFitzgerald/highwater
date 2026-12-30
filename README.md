@@ -7,30 +7,43 @@
   Trace a memory spike to a coding session, find a busy port or see which project filled your disk.
 </p>
 <p align="center">
-  <a href="https://ryanfitzgerald.github.io/highwater/">Website</a> ·
+  <a href="#getting-started">Getting started</a> ·
   <a href="https://ryanfitzgerald.github.io/highwater/#replay">Interactive demo</a> ·
-  <a href="#get-started">Get started</a> ·
   <a href="GUIDE.md">User guide</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-## Get started
+## Getting started
 
-Highwater runs on **macOS 14 or later** on Apple silicon and Intel Macs. It is free and open source. You do not need an account.
+Highwater ships as **source code**. You build it on your Mac. It works on Apple silicon and Intel Macs running macOS 14 or later.
 
-[Installation guide](https://ryanfitzgerald.github.io/highwater/guide.html#install) · [GitHub releases](https://github.com/RyanFitzgerald/highwater/releases)
+### 1. Install Xcode
 
-To build locally, install Xcode with Swift 6 and run these commands in Terminal.
+Install the full [Xcode app](https://developer.apple.com/xcode/) with Swift 6, even if you already have the command line tools. Open Xcode once and let it finish setup.
+
+### 2. Build and open Highwater
+
+Open **Terminal** and paste these commands to get the latest code.
 
 ```sh
 git clone https://github.com/RyanFitzgerald/highwater.git
 cd highwater
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-Scripts/release
-open .build-local/Build/Products/Release/Highwater.app
+./Scripts/install
 ```
 
-Click the **H** in the menu bar. Highwater starts showing CPU, memory and available disk space immediately. Select **Open Highwater** for details. To experiment with sample data in a separate instance, run `Scripts/replay` from the checkout.
+**Using a ZIP instead of Git?** Download [the latest release](https://github.com/RyanFitzgerald/highwater/releases/latest) and unzip **Source code (zip)**. In Terminal, type `cd` followed by a space. Drag the extracted folder into Terminal and press Return. Run only `./Scripts/install`.
+
+The script builds the app, copies it to `~/Applications/Highwater.app` and opens it. The first build needs an internet connection to download TOMLDecoder. You can open Highwater from Spotlight next time.
+
+### 3. Check your Mac
+
+1. In **Monitor your Mac**, select **Start monitoring**. You can leave the folder empty and keep network monitoring and agent access off.
+2. Click the **H** in the menu bar. Check CPU, memory and free space. Select **Open Highwater** to see the apps using the most resources.
+3. To measure a build, select **Add project** and choose a folder. Wait for the first scan, select **Mark now**, then run your build. Open **Storage** to see which folders grew.
+
+Prefer sample data? Select **Try demo** during setup or in Settings. Choose **Demo scenarios → Recovered pressure** to see the example below.
+
+[Build without installing, update or troubleshoot](GUIDE.md#build-and-launch) · [Explore the website](https://ryanfitzgerald.github.io/highwater/)
 
 ## What happened while you were away?
 

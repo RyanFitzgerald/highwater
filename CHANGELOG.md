@@ -10,6 +10,16 @@ Highwater is a native Mac menu bar monitor. It helps you find the app, project o
 - Track folder growth, review build artifacts and inspect workers left running after a task.
 - Set a budget for a command with the optional CLI. Give an MCP client read-only access to local measurements if you choose.
 
-**Install on macOS 14 or later.** Open `Highwater.dmg`, drag Highwater to Applications and open it. The same download works on Apple silicon and Intel. Look for the H in the menu bar.
+### Getting started
+
+This release contains source code for Apple silicon and Intel Macs. You need macOS 14 or later and the full Xcode app with Swift 6.
+
+1. Open Xcode once to finish setup.
+2. Download **Source code (zip)** below and unzip it.
+3. In Terminal, type `cd` followed by a space. Drag the extracted folder into Terminal and press Return.
+4. Run `./Scripts/install`. It builds Highwater, installs it in `~/Applications` and opens it.
+5. Select **Start monitoring**, then click the **H** in the menu bar. Choose **Open Highwater** to see the overview.
+
+[Read the guide](https://ryanfitzgerald.github.io/highwater/guide.html) · [Try the interactive demo](https://ryanfitzgerald.github.io/highwater/#replay)
 
 Network monitoring and agent access start off. Highwater works without an account.

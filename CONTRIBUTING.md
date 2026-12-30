@@ -34,59 +34,17 @@ GitHub Actions scans the history on each push and pull request.
 If a scan finds a real credential, revoke it and remove it from the affected
 commits before you share the branch.
 
-## Check a release
+## Publish a source release
 
-`Scripts/release` checks the app signature, privacy manifest and executable
-paths. To check an extracted copy, run the following commands.
-
-```sh
-codesign --verify --deep --strict Highwater.app
-Scripts/check-release Highwater.app
-```
-
-Keep debug symbols, build logs and the rest of the build directory private.
-The local build uses an ad hoc signature. It is for local testing.
-
-## Publish a signed release
-
-The release workflow runs on a version tag in the upstream repository. The
-maintainer must set five GitHub Actions secrets in that repository.
-
-| Name | Value |
-| --- | --- |
-| `CSC_LINK` | Base64 of a Developer ID Application certificate and private key in PKCS#12 format |
-| `CSC_KEY_PASSWORD` | Password for the PKCS#12 file |
-| `APPLE_API_KEY_P8` | App Store Connect team API key in PEM format |
-| `APPLE_API_KEY_ID` | ID of that key |
-| `APPLE_API_ISSUER` | Issuer ID for that team |
-
-Keep signing files and passwords outside the checkout. Use the same Apple team
-for future releases. The CLI and app both need a Developer ID signature.
-
-1. Change the marketing version and build number in `project.yml`. Run
-   `xcodegen generate`. Add a matching version heading to [CHANGELOG.md](CHANGELOG.md).
-2. Commit the changes to `main`. Run `Scripts/check` and `Scripts/release`.
-3. Run `Scripts/publish`. It checks the version, pushes the commit and tag,
-   and starts the Mac release workflow. Never move a published tag.
-4. Check the workflow result. It signs the helper and app, submits the app to Apple,
-   attaches the ticket and creates the ZIP. It then signs and notarizes the disk
-   image. Both files must pass Gatekeeper checks before publication.
-5. Run `Scripts/verify-download 0.1.0` with the published version. This checks
-   both public files, their checksums, the signatures and the notarization tickets.
-
-For a local signing test, build with `Scripts/release`. Set `HW_NOTARY_PROFILE`
-to the name of your Keychain profile and run `Scripts/distribute 0.1.0` with
-the current version. Set `HW_SIGN_IDENTITY` if you have more than one Developer
-ID Application identity. This submits the files to Apple and keeps the results
-in the ignored `.build-local/release` directory. It does not create a GitHub release.
+1. Update the marketing version and build number in `project.yml`. Run `xcodegen generate`. Add a matching version heading and user instructions to [CHANGELOG.md](CHANGELOG.md).
+2. Run `Scripts/check` and `Scripts/release`. The local build checks the privacy manifest, bundled helper and executable paths. Keep build products and logs out of Git.
+3. Commit and push to `main`. Check **Mac build** and **Secret scan** on GitHub.
+4. Run `Scripts/publish` from a clean checkout of the upstream repository. It checks the version and branch, then pushes the version tag. Never move a published tag.
+5. Check **Source release** on GitHub. It uses the changelog for release notes. GitHub provides the ZIP and tar.gz source archives. Extract an archive and run `./Scripts/install` to check the instructions.
 
 ## Update the website
 
 Edit the static files in `docs/`. Open `index.html` in a browser for a quick preview.
 Use only the sample data from the demo screens in product graphics.
 The website workflow publishes this directory to GitHub Pages after a change
-on `main`. It checks the published release assets before adding download links.
-Run the website workflow again after withdrawing a release.
-
-Run the Mac release workflow manually on `main` for a build check without
-signing credentials. Only a version tag can start the signing job.
+on `main`. The two **Build from source** links lead to the installation guide.

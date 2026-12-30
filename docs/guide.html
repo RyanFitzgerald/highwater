@@ -19,16 +19,25 @@
   <main>
     <div class="eyebrow">Mac guide</div><h1>Get started.</h1>
     <p>Highwater runs on Apple silicon and Intel Macs with macOS 14 or later.</p>
-    <h2 id="install">Install Highwater</h2>
-    <p>Build the app from source with Xcode and Swift 6. Use Terminal to run the commands below. The first build downloads TOMLDecoder.</p>
-    <pre><code>git clone https://github.com/RyanFitzgerald/highwater.git
+    <h2 id="install">Build from source</h2>
+    <p>Install the full <a href="https://developer.apple.com/xcode/">Xcode app</a> with Swift 6. Open it once to complete setup. Highwater ships as source code.</p>
+    <ol>
+      <li>Download <strong>Source code (zip)</strong> from the <a href="https://github.com/RyanFitzgerald/highwater/releases/latest">latest release</a> and unzip it.</li>
+      <li>Open Terminal. Type <code>cd</code> followed by a space. Drag the extracted folder into Terminal and press Return.</li>
+      <li>Run the command below to build, install and open Highwater.</li>
+    </ol>
+    <pre><code>./Scripts/install</code></pre>
+    <p>The first build downloads TOMLDecoder. You can open Highwater from Spotlight or <code>~/Applications</code> next time.</p>
+    <details><summary>Get the latest code with Git</summary>
+      <pre><code>git clone https://github.com/RyanFitzgerald/highwater.git
 cd highwater
-export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
-Scripts/release
-open .build-local/Build/Products/Release/Highwater.app</code></pre>
-    <p>To keep the app, quit it and copy <strong>Highwater.app</strong> from the Release folder to Applications. Launch that copy before you enable login launch or install the optional command.</p>
+./Scripts/install</code></pre>
+    </details>
+    <p><a href="https://github.com/RyanFitzgerald/highwater/blob/main/GUIDE.md#build-and-launch">Update or troubleshoot an installation →</a></p>
+
     <h2 id="monitor">Watch a build</h2>
-    <ol><li>Click the H in the menu bar and select <strong>Open Highwater</strong>.</li>
+    <ol><li>In <strong>Monitor your Mac</strong>, select <strong>Start monitoring</strong>. You can also select <strong>Try demo</strong> to explore sample data.</li>
+      <li>Click the H in the menu bar and select <strong>Open Highwater</strong>.</li>
       <li>Choose <strong>Add project</strong> and select a local checkout. Wait for the first scan to finish.</li>
       <li>Select <strong>Mark now</strong>. Run a build. Open <strong>Storage</strong> to see how much each watched folder grew.</li>
       <li>Open <strong>Timeline</strong>. Select a warning to see its peak and the work that overlapped it.</li></ol>

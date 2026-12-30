@@ -20,7 +20,7 @@ Each workload uses a new private directory. The script accepts no destination. I
 
 Tested December 27, 2026 on an Apple M4 Pro with 48 GiB of RAM, local APFS, macOS 26.6.2 (25G83), Xcode 27.3 and Swift 6.4.4. These measurements used a development build of DiskKit. AC power was connected. Low Power Mode was off. Thermal state was normal at each start. The system had about 804 processes. Other builds and tests ran at the same time. Times below are EST.
 
-These results cover the Release collector and its test process only. They exclude the workload generator, the app, its windows, history and other collectors. They do not qualify the signed app, menu timing, cold storage, macOS 14 or a 16 GiB Mac.
+These results cover the Release collector and its test process only. They exclude the workload generator, the app, its windows, history and other collectors. They do not qualify the full app, menu timing, cold storage, macOS 14 or a 16 GiB Mac.
 
 | Workload | Start | Measured seconds | Samples | Mean CPU, one core | Peak MiB | Writes MiB | Peak dirty paths |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |

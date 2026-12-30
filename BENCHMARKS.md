@@ -2,7 +2,7 @@
 
 ## Local measurements
 
-On December 27, 2026, the locally signed Release app ran on macOS 26.6.2, Apple M4 Pro, 48 GiB, AC power, Low Power Mode off and normal thermal state. The first phase 7 build used Xcode 27.3. The app watched a temporary 64 KiB log and reported the correct live total. No inspector, command registration or network helper was active. Tests and compilation ran elsewhere on the same Mac.
+On December 27, 2026, the local Release app ran on macOS 26.6.2, Apple M4 Pro, 48 GiB, AC power, Low Power Mode off and normal thermal state. The first phase 7 build used Xcode 27.3. The app watched a temporary 64 KiB log and reported the correct live total. No inspector, command registration or network helper was active. Tests and compilation ran elsewhere on the same Mac.
 
 The external sampler in Scripts/Benchmarks/idle took 31 samples in 30.005 seconds after 10 seconds of warm-up. It measured 0.1592% mean CPU, 21.641 MiB median footprint, 23.173 MiB p95 and peak, 0 package idle wakeups per second, 1.1998 interrupt wakeups per second and 0.0000 MiB physical writes during the measurement. It saw 6 threads and 21 descriptors throughout. The system process estimate was 819. The app observed 558 processes at exit. This sample does not cover initial writes or a full minute of history.
 
@@ -12,7 +12,7 @@ A separate Release test of nettop used 13 samples over 65 seconds. The helper av
 
 ## Extended checks on December 27
 
-The two isolated, ad hoc signed Release apps started at about 20:24:49 EST on the same M4 Pro. Each watched its own 64 KiB temporary project on APFS. The test used the phase 7 build with benchmark options, before MCP and the quit fix. Both apps ran at the same time as other tests and builds. The Mac had AC power and about 808 processes. Both inspectors stayed closed. Each sampler started after ten seconds and recorded 601 points.
+The two isolated Release apps started at about 20:24:49 EST on the same M4 Pro. Each watched its own 64 KiB temporary project on APFS. The test used the phase 7 build with benchmark options, before MCP and the quit fix. Both apps ran at the same time as other tests and builds. The Mac had AC power and about 808 processes. Both inspectors stayed closed. Each sampler started after ten seconds and recorded 601 points.
 
 | Process | CPU, one core | Median MiB | p95 MiB | Peak MiB | Interrupt wakeups/s | Writes MiB | First and last descriptors |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -47,7 +47,7 @@ Short checks do not establish the longer release targets.
 
 ## Record each run
 
-Use the signed Release app on local APFS without a debugger. Record the revision, build, chip, RAM, macOS version, filesystem, power source, Low Power Mode, thermal state, process count, selected projects, network setting, open windows, warm-up, start time, elapsed time and sample count. Repeat on macOS 14 and on a 16 GiB Apple silicon Mac when available. Record a missed target before profiling. Keep the original result and the result after a fix.
+Use the Release app on local APFS without a debugger. Record the revision, build, chip, RAM, macOS version, filesystem, power source, Low Power Mode, thermal state, process count, selected projects, network setting, open windows, warm-up, start time, elapsed time and sample count. Repeat on macOS 14 and on a 16 GiB Apple silicon Mac when available. Record a missed target before profiling. Keep the original result and the result after a fix.
 
 Run from the repository root. Use Activity Monitor to find the current PID of Highwater and each resident helper. Replace the example shell variables with those PIDs. Exclude the benchmark tools from the measured group. Close all Highwater windows for idle runs. Wait for the index to become live and CPU to settle. Keep the workload and hardware the same between idle runs.
 
@@ -110,7 +110,7 @@ On macOS 26.6.2 with Apple M4 Pro and 48 GiB RAM, the short sampler ran against 
 
 ### Phase 9 idle check
 
-The ad hoc signed universal Release build ran on the same M4 Pro with 48 GiB of RAM, macOS 26.6.2, normal thermals, AC power and Low Power Mode off. The app used the isolated 64 KiB project with its inspector closed and the network helper disabled. App grouping was active. The external sampler estimated 831 processes. Highwater reported 563 process observations at exit. Other builds and tests ran on the same Mac.
+The universal Release build ran on the same M4 Pro with 48 GiB of RAM, macOS 26.6.2, normal thermals, AC power and Low Power Mode off. The app used the isolated 64 KiB project with its inspector closed and the network helper disabled. App grouping was active. The external sampler estimated 831 processes. Highwater reported 563 process observations at exit. Other builds and tests ran on the same Mac.
 
 After ten seconds of warm-up, 31 samples over 30.0035 seconds showed 0.1269% mean CPU, 22.813 MiB median footprint, 23.266 MiB p95 and peak, 0 package idle wakeups per second, 0.2333 interrupt wakeups per second and 0 MiB of physical writes. The first and last descriptor counts were 21. This is a short check. The extended measurements above cover the earlier build.
 
